@@ -373,7 +373,7 @@ const T = {
     loadH: 'だるまを積んでいます',
     rules: '公式のWordPress Playgroundで、ブラウザの中に本物の最新WordPress（PHP 8.3）が動きます。ファイル一覧から選んで<b>抜く</b>たびに、トップページと管理画面の両方を読み込み直して判定します。中のWordPressは英語版です。',
     prep: 'ダウンロードの準備中…', dl: (g, t) => `ダウンロード中 ${g} / ${t} MB`, php: 'PHPを起動しています…', assemble: 'WordPressを組み立てています…',
-    booting: 'WordPressを起動しています…', iabMsg: 'アプリ内ブラウザでは、Playgroundに必要な機能が使えません。いつものブラウザで開いてください。', iabOpen: 'ブラウザで開く', iabSafari: 'Safariで開く', iabShare: '共有して開く', iabPaste: 'URLをコピーして、Safariなどのブラウザに貼り付けても開けます。', iabNoOpen: 'このアプリからは直接開けませんでした。URLをコピーして、Safariなどのブラウザに貼り付けてください。', iabShareHint: '共有メニューから「Safariで開く」などを選んでください。出ないときは、URLをコピーして貼り付けてください。', iabCopy: 'URLをコピー', iabTry: 'このまま試す', iabCopied: 'URLをコピーしました', iabCopyFail: 'コピーできませんでした。このURLを長押ししてコピーしてください:', iabIOS: '開かないときは、画面の隅の「…」や共有ボタンから「ブラウザで開く」を選んでください。', iabAndroid: '開かないときは、メニュー（⋮）から「ブラウザで開く」を選んでください。', iabWait: 'ブラウザで開くと遊べます', stacked: (n) => `${n}本のファイルが積み上がりました`,
+    booting: 'WordPressを起動しています…', iabMsg: 'アプリ内ブラウザでは、Playgroundに必要な機能が使えません。いつものブラウザで開いてください。', iabOpen: 'ブラウザで開く', iabSafari: 'Safariで開く', iabShare: '共有して開く', iabPaste: 'URLをコピーして、Safariなどのブラウザに貼り付けても開けます。', iabNoOpen: 'このアプリからは直接開けませんでした。URLをコピーして、Safariなどのブラウザに貼り付けてください。', iabShareHint: '共有メニューから「Safariで開く」などを選んでください。出ないときは、URLをコピーして貼り付けてください。', iabCopy: 'URLをコピー', iabTry: 'このまま試す', iabFailMsg: 'このアプリ内ブラウザでは起動できませんでした。いつものブラウザで開いてください。', iabRetry: 'もう一度試す', iabCopied: 'URLをコピーしました', iabCopyFail: 'コピーできませんでした。このURLを長押ししてコピーしてください:', iabIOS: '開かないときは、画面の隅の「…」や共有ボタンから「ブラウザで開く」を選んでください。', iabAndroid: '開かないときは、メニュー（⋮）から「ブラウザで開く」を選んでください。', iabWait: 'ブラウザで開くと遊べます', stacked: (n) => `${n}本のファイルが積み上がりました`,
     bootFail: '起動に失敗しました: ', retry: 'もう一度起動する', pgBoot: 'WordPress Playgroundを起動しています…（初回は1分ほどかかります）', pgTimeout: '時間内に起動しませんでした。', pgHint: 'playground.wordpress.net に接続できるか確かめて、もう一度お試しください。', workerFail: 'ワーカーを起動できませんでした: ', fetchFail: (u, st) => `${u} を読み込めませんでした（${st}）`,
     noFiles: 'ファイルがもうありません。', more: (n) => `ほか${n}件。もっと絞り込んでください。`, notFound: '見つかりません。',
     dirAria: (n) => `${n} の中身をまとめて選ぶ`, fileAria: (p) => `${p} を選ぶ`,
@@ -407,7 +407,7 @@ const T = {
     loadH: 'Stacking the daruma',
     rules: 'The latest real WordPress (PHP 8.3) runs inside your browser, powered by the official WordPress Playground. Every time you <b>pull</b> files, both the home page and the admin are reloaded and checked.',
     prep: 'Preparing the download…', dl: (g, t) => `Downloading ${g} / ${t} MB`, php: 'Starting PHP…', assemble: 'Assembling WordPress…',
-    booting: 'Starting WordPress…', iabMsg: 'WordPress Playground needs features that in-app browsers don’t have. Please open this page in your browser.', iabOpen: 'Open in browser', iabSafari: 'Open in Safari', iabShare: 'Share link', iabPaste: 'You can also copy the URL and paste it into Safari or another browser.', iabNoOpen: 'This app could not open it directly. Copy the URL and paste it into Safari or another browser.', iabShareHint: 'Choose “Open in Safari” or another browser from the share menu. If it isn’t there, copy the URL and paste it.', iabCopy: 'Copy URL', iabTry: 'Try anyway', iabCopied: 'URL copied', iabCopyFail: 'Could not copy. Press and hold this URL to copy it:', iabIOS: 'If nothing opens, tap the “…” or share button in a corner and choose “Open in browser”.', iabAndroid: 'If nothing opens, choose “Open in browser” from the ⋮ menu.', iabWait: 'Open this page in your browser to play', stacked: (n) => `${n} files stacked up`,
+    booting: 'Starting WordPress…', iabMsg: 'WordPress Playground needs features that in-app browsers don’t have. Please open this page in your browser.', iabOpen: 'Open in browser', iabSafari: 'Open in Safari', iabShare: 'Share link', iabPaste: 'You can also copy the URL and paste it into Safari or another browser.', iabNoOpen: 'This app could not open it directly. Copy the URL and paste it into Safari or another browser.', iabShareHint: 'Choose “Open in Safari” or another browser from the share menu. If it isn’t there, copy the URL and paste it.', iabCopy: 'Copy URL', iabTry: 'Try anyway', iabFailMsg: 'It could not start in this in-app browser. Please open this page in your browser.', iabRetry: 'Try again', iabCopied: 'URL copied', iabCopyFail: 'Could not copy. Press and hold this URL to copy it:', iabIOS: 'If nothing opens, tap the “…” or share button in a corner and choose “Open in browser”.', iabAndroid: 'If nothing opens, choose “Open in browser” from the ⋮ menu.', iabWait: 'Open this page in your browser to play', stacked: (n) => `${n} files stacked up`,
     bootFail: 'Failed to start: ', retry: 'Try again', pgBoot: 'Starting WordPress Playground… (the first start can take about a minute)', pgTimeout: 'It did not start in time.', pgHint: 'Check that playground.wordpress.net is reachable, then try again.', workerFail: 'Could not start the worker: ', fetchFail: (u, st) => `Could not load ${u} (${st})`,
     noFiles: 'No files left.', more: (n) => `${n} more. Narrow your search.`, notFound: 'No matches.',
     dirAria: (n) => `Select everything in ${n}`, fileAria: (p) => `Select ${p}`,
@@ -575,6 +575,7 @@ async function boot() {
     toast(t('stacked', files.size.toLocaleString()));
   } catch (e) {
     showError(t('bootFail') + ((e && e.message) || e) + ' ' + t('pgHint'));
+    if (IN_APP) showIab(true);
   }
 }
 
@@ -832,12 +833,19 @@ const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel'
 const IS_ANDROID = /Android/.test(UA);
 // XのiOSアプリでは x-safari-https:// が効かず同じページを読み直すだけなので、本家と同じく共有シートを使う
 const IS_X_IOS = IS_IOS && /Twitter for iP/i.test(UA);
+// 動くかどうかは事前には確実に分からない。明らかに無理な環境（iOSのアプリ内WebView、Service Worker・WebAssemblyが無い）だけ最初に案内し、
+// それ以外は起動を試して、アプリ内ブラウザらしい環境で失敗・時間切れになったら同じ案内を出す
+let IN_APP = false;
 async function needsBrowser() {
-  const named = /Twitter|FBAN|FBAV|FB_IAB|FBIOS|Instagram|\bLine\/|MicroMessenger|KAKAOTALK|LinkedInApp|Barcelona|Threads|TikTok|musical_ly|BytedanceWebview|Snapchat|Pinterest/i.test(UA);
+  const named = /Twitter|FBAN|FBAV|FB_IAB|FBIOS|Instagram|\bLine\/|MicroMessenger|KAKAOTALK|LinkedInApp|Barcelona|Threads|TikTok|musical_ly|BytedanceWebview|Snapchat|Pinterest/i.test(UA)
+    // Discord・Slackはスマホのアプリ内表示だけを対象にする。PC版アプリ（Electron）や、SafariView・Chromeのカスタムタブで開いたときは
+    // UAが本物のSafari・Chromeと同じなのでここでは当たらず、下の機能チェックで動けるならポップアップを出さない
+    || ((IS_IOS || IS_ANDROID) && !/Electron\//.test(UA) && /\bDiscord(?:Bot)?\/|\bSlack(?:_SSB)?\//i.test(UA));
   // 本家と同じ: Safari本体のUAには Version/ がある。WKWebViewにはない（Chrome・Firefoxは除く）
   const iosWebView = IS_IOS && !navigator.standalone && !/Version\//.test(UA) && !/CriOS\//.test(UA) && !/FxiOS\//.test(UA);
   const androidWebView = IS_ANDROID && /; wv\)/.test(UA);
-  if (named || iosWebView || androidWebView) return true;
+  IN_APP = named || iosWebView || androidWebView;
+  if (iosWebView) return true; // 本家PlaygroundもiOSのWKWebViewは最初から案内している
   if (!window.isSecureContext || !('serviceWorker' in navigator) || typeof WebAssembly !== 'object') return true;
   try {
     await Promise.race([navigator.serviceWorker.getRegistrations(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 3000))]);
@@ -848,11 +856,16 @@ async function needsBrowser() {
 const TRIED = 'daruma-iab-tried';
 function triedRecently() { try { const v = +sessionStorage.getItem(TRIED); return v && Date.now() - v < 20000; } catch (e) { return false; } }
 function markTried() { try { sessionStorage.setItem(TRIED, String(Date.now())); } catch (e) {} }
-let iabLeft = false;
+let iabLeft = false, iabAfterFail = false;
 function iabHint(key) { $('iabHint').textContent = t(key); $('iabHint').dataset.k = key; $('iabHint').hidden = false; }
-function showIab() {
-  $('over').hidden = false; $('ltext').textContent = t('iabWait');
-  $('tree').innerHTML = ''; setChip('cTop', 'wait', '–'); setChip('cAdmin', 'wait', '–');
+function showIab(afterFail = false) {
+  iabLeft = false; iabAfterFail = afterFail;
+  $('iabT').dataset.i18n = afterFail ? 'iabFailMsg' : 'iabMsg'; $('iabT').textContent = t($('iabT').dataset.i18n);
+  $('iabTry').dataset.i18n = afterFail ? 'iabRetry' : 'iabTry'; $('iabTry').textContent = t($('iabTry').dataset.i18n);
+  if (!afterFail) {
+    $('over').hidden = false; $('ltext').textContent = t('iabWait');
+    $('tree').innerHTML = ''; setChip('cTop', 'wait', '–'); setChip('cAdmin', 'wait', '–');
+  }
   const o = $('iabOpen');
   let mode = '';
   if (IS_X_IOS) mode = navigator.share ? 'share' : '';
@@ -900,10 +913,11 @@ $('iabCopy').addEventListener('click', async () => {
   else { $('iabHint').textContent = t('iabCopyFail') + ' ' + u; $('iabHint').dataset.k = ''; $('iabHint').hidden = false; }
 });
 // 「このまま試す」やEscで閉じたら、普段どおり起動する
-function leaveIab() { if (iabLeft) return; iabLeft = true; const d = $('iabDlg'); if (d.hasAttribute('open')) { try { d.close(); } catch (e) {} d.removeAttribute('open'); } boot(); }
-$('iabTry').addEventListener('click', leaveIab);
-$('iabDlg').addEventListener('close', leaveIab);
-$('lang').addEventListener('click', () => { const h = $('iabHint'); if (!h.hidden && h.dataset.k) h.textContent = t(h.dataset.k); if (!iabLeft && $('iabDlg').hasAttribute('open')) $('ltext').textContent = t('iabWait'); });
+// 起動に失敗したあとの案内は、Escで閉じても起動し直さない（エラー表示の「もう一度起動する」が残る）
+function leaveIab(go) { if (iabLeft) return; iabLeft = true; const d = $('iabDlg'); if (d.hasAttribute('open')) { try { d.close(); } catch (e) {} d.removeAttribute('open'); } if (go || !iabAfterFail) boot(); }
+$('iabTry').addEventListener('click', () => leaveIab(true));
+$('iabDlg').addEventListener('close', () => leaveIab(false));
+$('lang').addEventListener('click', () => { const h = $('iabHint'); if (!h.hidden && h.dataset.k) h.textContent = t(h.dataset.k); if (!iabLeft && !iabAfterFail && $('iabDlg').hasAttribute('open')) $('ltext').textContent = t('iabWait'); });
 
 applyLang(); drawTower(); syncStats();
 needsBrowser().then((no) => { if (no) showIab(); else boot(); });
