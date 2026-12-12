@@ -446,7 +446,9 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-title]').forEach((n) => { n.title = t(n.dataset.i18nTitle); });
   $('lang').textContent = t('langBtn'); $('lang').setAttribute('aria-label', t('langAria'));
 }
+let langTouched = false;
 $('lang').addEventListener('click', () => {
+  langTouched = true;
   lang = lang === 'ja' ? 'en' : 'ja';
   try { localStorage.setItem('daruma-lang2', lang); } catch (e) {}
   applyLang();
@@ -858,7 +860,14 @@ function triedRecently() { try { const v = +sessionStorage.getItem(TRIED); retur
 function markTried() { try { sessionStorage.setItem(TRIED, String(Date.now())); } catch (e) {} }
 let iabLeft = false, iabAfterFail = false;
 function iabHint(key) { $('iabHint').textContent = t(key); $('iabHint').dataset.k = key; $('iabHint').hidden = false; }
+// アプリ内ブラウザでは保存された言語（普段のブラウザとは別の保存場所）を使わず、端末・アプリの言語で案内する。保存はしない
+function iabLang() {
+  const fb = /FBLC\/([a-z]{2})/i.exec(UA); // Facebook・Instagram・MessengerはUAにアプリの言語を入れている
+  const l = (fb ? fb[1] : (navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+  return l.startsWith('ja') ? 'ja' : 'en';
+}
 function showIab(afterFail = false) {
+  if (!langTouched && lang !== iabLang()) { lang = iabLang(); applyLang(); }
   iabLeft = false; iabAfterFail = afterFail;
   $('iabT').dataset.i18n = afterFail ? 'iabFailMsg' : 'iabMsg'; $('iabT').textContent = t($('iabT').dataset.i18n);
   $('iabTry').dataset.i18n = afterFail ? 'iabRetry' : 'iabTry'; $('iabTry').textContent = t($('iabTry').dataset.i18n);
