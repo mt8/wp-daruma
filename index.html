@@ -113,6 +113,16 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}
 #ltext{font-size:14px;opacity:.8}
 #retry{margin-top:14px;border:0;border-radius:999px;padding:10px 22px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
 #retry[hidden]{display:none}
+.load.gated>h2,.load.gated>.rules,.load.gated>.track,.load.gated>#ltext,.load.gated>#retry{display:none}
+#gate[hidden]{display:none}
+#gate h2{font:800 24px/1.3 "Shippori Mincho B1",serif;margin:0 0 10px}
+#gate p{font-size:15px;margin:0 0 10px}
+#gate .ghow{font-size:14px;opacity:.85}
+.gbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 6px}
+.gbtns button{border-radius:999px;padding:0 22px;background:var(--red);color:#fff}
+.gbtns button.sub{background:transparent;color:inherit;border:1.5px solid currentColor}
+.gbtns button[hidden]{display:none}
+#gTry{background:transparent;color:inherit;text-decoration:underline;font-weight:500;font-size:14px;opacity:.8;min-height:40px}
 .rules{font-size:14px;color:inherit;opacity:.85;margin:0}
 .rules b{color:var(--red)}
 #toast{position:fixed;left:50%;bottom:28px;width:max-content;max-width:calc(100vw - 24px);text-align:center;transform:translate(-50%,40px);opacity:0;background:var(--side);color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;transition:.3s;pointer-events:none;z-index:9;box-shadow:0 8px 24px rgb(0 0 0 / .3)}
@@ -291,6 +301,13 @@ section.view{padding:8px;gap:8px}
             <div class="track"><div id="bar"></div></div>
             <div id="ltext">ダウンロードの準備中…</div>
             <button id="retry" type="button" hidden data-i18n="retry">もう一度起動する</button>
+            <div id="gate" hidden>
+              <h2 data-i18n="gateH">ブラウザで開いてください</h2>
+              <p data-i18n="gateMsg">アプリの中のブラウザでは、WordPress Playgroundが起動しないことがあります。SafariやChromeで開くと遊べます。</p>
+              <p class="ghow" id="gateHow"></p>
+              <div class="gbtns"><button id="gOpen" type="button" hidden data-i18n="gOpen">Chromeで開く</button><button id="gCopy" type="button" class="sub" data-i18n="gCopy">URLをコピー</button></div>
+              <button id="gTry" type="button" data-i18n="gTry">このまま試す</button>
+            </div>
           </div>
         </div>
       </div>
@@ -354,7 +371,7 @@ const T = {
     loadH: 'だるまを積んでいます',
     rules: '公式のWordPress Playgroundで、ブラウザの中に本物の最新WordPress（PHP 8.3）が動きます。ファイル一覧から選んで<b>抜く</b>たびに、トップページと管理画面の両方を読み込み直して判定します。中のWordPressは英語版です。',
     prep: 'ダウンロードの準備中…', dl: (g, t) => `ダウンロード中 ${g} / ${t} MB`, php: 'PHPを起動しています…', assemble: 'WordPressを組み立てています…',
-    booting: 'WordPressを起動しています…', stacked: (n) => `${n}本のファイルが積み上がりました`,
+    booting: 'WordPressを起動しています…', gateH: 'ブラウザで開いてください', gateMsg: 'アプリの中のブラウザでは、WordPress Playgroundが起動しないことがあります。SafariやChromeで開くと遊べます。', gateIOS: '画面の隅にある「…」や共有ボタンから「ブラウザで開く」（または「Safariで開く」）を選んでください。', gateAndroid: '下のボタンでChromeが開きます。開かないときは、メニューの「ブラウザで開く」を選んでください。', gateOther: 'このページのURLをコピーして、SafariやChromeに貼り付けて開いてください。', gOpen: 'Chromeで開く', gCopy: 'URLをコピー', gCopied: 'URLをコピーしました', gCopyFail: 'コピーできませんでした。URLを長押ししてコピーしてください', gTry: 'このまま試す', stacked: (n) => `${n}本のファイルが積み上がりました`,
     bootFail: '起動に失敗しました: ', retry: 'もう一度起動する', pgBoot: 'WordPress Playgroundを起動しています…（初回は1分ほどかかります）', pgTimeout: '時間内に起動しませんでした。', pgHint: 'playground.wordpress.net に接続できるか確かめて、もう一度お試しください。', workerFail: 'ワーカーを起動できませんでした: ', fetchFail: (u, st) => `${u} を読み込めませんでした（${st}）`,
     noFiles: 'ファイルがもうありません。', more: (n) => `ほか${n}件。もっと絞り込んでください。`, notFound: '見つかりません。',
     dirAria: (n) => `${n} の中身をまとめて選ぶ`, fileAria: (p) => `${p} を選ぶ`,
@@ -388,7 +405,7 @@ const T = {
     loadH: 'Stacking the daruma',
     rules: 'The latest real WordPress (PHP 8.3) runs inside your browser, powered by the official WordPress Playground. Every time you <b>pull</b> files, both the home page and the admin are reloaded and checked.',
     prep: 'Preparing the download…', dl: (g, t) => `Downloading ${g} / ${t} MB`, php: 'Starting PHP…', assemble: 'Assembling WordPress…',
-    booting: 'Starting WordPress…', stacked: (n) => `${n} files stacked up`,
+    booting: 'Starting WordPress…', gateH: 'Please open this in your browser', gateMsg: 'WordPress Playground may not start in an in-app browser. Open this page in Safari or Chrome to play.', gateIOS: 'Tap the “…” or share button in a corner of the screen, then choose “Open in browser” (or “Open in Safari”).', gateAndroid: 'The button below opens Chrome. If it does not, choose “Open in browser” from the menu.', gateOther: 'Copy this page’s URL and paste it into Safari or Chrome.', gOpen: 'Open in Chrome', gCopy: 'Copy URL', gCopied: 'URL copied', gCopyFail: 'Could not copy. Press and hold the URL to copy it.', gTry: 'Try anyway', stacked: (n) => `${n} files stacked up`,
     bootFail: 'Failed to start: ', retry: 'Try again', pgBoot: 'Starting WordPress Playground… (the first start can take about a minute)', pgTimeout: 'It did not start in time.', pgHint: 'Check that playground.wordpress.net is reachable, then try again.', workerFail: 'Could not start the worker: ', fetchFail: (u, st) => `Could not load ${u} (${st})`,
     noFiles: 'No files left.', more: (n) => `${n} more. Narrow your search.`, notFound: 'No matches.',
     dirAria: (n) => `Select everything in ${n}`, fileAria: (p) => `Select ${p}`,
@@ -535,6 +552,7 @@ async function boot() {
   syncStats(); drawTower(); lastState = null; lastOver = null; setChip('cTop', 'wait', t('starting')); setChip('cAdmin', 'wait', t('starting'));
   $('over').hidden = false; $('tree').innerHTML = `<p class="empty">${t('booting')}</p>`; calc(); setTab('site'); $('ltext').textContent = t('prep'); $('tDot').className = 'dot wait';
   try {
+    hideGate();
     $('retry').hidden = true;
     $('bar').style.width = '15%';
     $('ltext').textContent = t('pgBoot');
@@ -805,8 +823,58 @@ function reveal(ps) {
   return `<ul class="rv">${top}${more}</ul>` + (m > 1 ? `<div class="rvm">×${Math.round(m * 100) / 100}</div>` : '');
 }
 
+// ---------- アプリ内ブラウザの案内 ----------
+// Playgroundはservice workerが要る。アプリ内ブラウザ（X・Facebook・Instagram・LINEなど）では使えないことが多いので、先に案内する
+const UA = navigator.userAgent || '';
+const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_ANDROID = /Android/.test(UA);
+async function needsBrowser() {
+  const named = /Twitter|FBAN|FBAV|FB_IAB|FBIOS|Instagram|\bLine\/|MicroMessenger|KAKAOTALK|LinkedInApp|Barcelona|Threads|TikTok|musical_ly|BytedanceWebview|Snapchat|Pinterest/i.test(UA);
+  const iosWebView = IS_IOS && !navigator.standalone && !/Safari\//.test(UA);
+  const androidWebView = IS_ANDROID && /; wv\)/.test(UA);
+  if (named || iosWebView || androidWebView) return true;
+  if (!window.isSecureContext || !('serviceWorker' in navigator) || typeof WebAssembly !== 'object') return true;
+  try {
+    await Promise.race([navigator.serviceWorker.getRegistrations(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 3000))]);
+  } catch (e) { return true; }
+  return false;
+}
+let gated = false;
+function drawGate() {
+  if (!gated) return;
+  $('gateHow').textContent = t(IS_IOS ? 'gateIOS' : IS_ANDROID ? 'gateAndroid' : 'gateOther');
+  $('gOpen').hidden = !IS_ANDROID;
+}
+function showGate() {
+  gated = true;
+  $('over').hidden = false; $('over').querySelector('.load').classList.add('gated'); $('gate').hidden = false;
+  $('tree').innerHTML = ''; setChip('cTop', 'wait', '–'); setChip('cAdmin', 'wait', '–');
+  drawGate();
+}
+function hideGate() {
+  gated = false;
+  $('over').querySelector('.load').classList.remove('gated'); $('gate').hidden = true;
+}
+$('gOpen').addEventListener('click', () => {
+  const u = location.href.replace(/^https?:\/\//, '');
+  location.href = 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
+});
+$('gCopy').addEventListener('click', async () => {
+  const u = location.href.split('#')[0];
+  let ok = false;
+  try { await navigator.clipboard.writeText(u); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement('textarea'); ta.value = u; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+    } catch (e2) {}
+  }
+  toast(esc(t(ok ? 'gCopied' : 'gCopyFail')) + (ok ? '' : '<br>' + esc(u)), ok ? 2200 : 6000);
+});
+$('gTry').addEventListener('click', () => { hideGate(); boot(); });
+$('lang').addEventListener('click', drawGate);
+
 applyLang(); drawTower(); syncStats();
-boot();
+needsBrowser().then((no) => { if (no) showGate(); else boot(); });
 }
 </script>
 </body>
