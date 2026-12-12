@@ -1,0 +1,12 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Daruma (Daruma-otoshi for WordPress)",
+    "description": "A joke game: pull WordPress files one by one until the site breaks.",
+    "author": "mt8"
+  },
+  "preferredVersions": { "php": "8.3", "wp": "latest" },
+  "features": { "networking": false },
+  "login": true,
+  "landingPage": "/"
+}

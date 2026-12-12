@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daruma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece3cf,#101a26);--ink:light-dark(#1b1a17,#ece3cf);--bar:light-dark(#ece3cf,#14233a);--barink:light-dark(#1b1a17,#ece3cf);--side:#1f3a5f;--side2:#172d4a;--sideink:#f3ecdc;--muted:#a9b6c8;--blue:#1f3a5f;--sky:#e9b949;--gold:#e9b949;--red:#c8281e;--green:#3f7d4e;--card:light-dark(#f8f3e8,#172334);--line:light-dark(#d6c8a8,#2c3d55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+header{background:var(--bar);color:var(--barink);border-bottom:6px solid var(--side);background-image:radial-gradient(circle at 50% 100%,transparent 9px,light-dark(rgb(31 58 95 / .13),rgb(236 227 207 / .07)) 10px 11px,transparent 12px 15px,light-dark(rgb(31 58 95 / .13),rgb(236 227 207 / .07)) 16px 17px,transparent 18px);background-size:40px 20px;display:flex;align-items:center;gap:20px;padding:12px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;flex:1 1 280px}
+h1{font:800 clamp(34px,5vw,52px)/1.0 "Shippori Mincho B1",serif;margin:0;letter-spacing:.01em}
+h1{font-weight:800}h1 small{display:block;font:500 15px/1.4 "Noto Sans JP",sans-serif;color:var(--red);margin-top:6px;letter-spacing:.04em}
+.tag{margin:4px 0 0;opacity:.75;font-size:14px}
+#tower{width:92px;height:107px;flex:none;overflow:visible}
+#mallet{transform-box:view-box;transform-origin:14.5px 62px}
+#mallet.hit{animation:swing .5s ease-in-out}
+@keyframes swing{0%{transform:rotate(0)}35%{transform:rotate(26deg)}62%{transform:rotate(-13deg)}100%{transform:rotate(0)}}
+#tower .d,#tower #daru{transition:transform .45s cubic-bezier(.3,.6,.4,1),opacity .45s;transform-box:fill-box;transform-origin:center}
+#tower.fall .d,#tower.fall #daru{transition:transform 1.4s cubic-bezier(.4,0,.7,1),opacity 1.4s}
+#tower.wobble{animation:wob .5s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+#tower{transform-origin:50% 100%}
+.stats{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap}
+#lang{align-self:center;min-height:36px;padding:0 12px;border-radius:999px;background:transparent;color:inherit;border:1.5px solid currentColor;font-size:13px;font-weight:700;opacity:.8}
+#lang:hover{opacity:1}
+.go .score small{margin-left:8px}
+.stat{display:flex;flex-direction:column;align-items:flex-end}
+.stat span{font-size:13px;opacity:.7}
+.stat strong{font:800 24px/1.1 "Shippori Mincho B1",serif}
+.stat.big strong{font-size:48px;color:var(--red)}
+.tabs{display:none;grid-column:1/-1;background:var(--side2);padding:6px;gap:6px}
+.tabs button{flex:1;min-height:46px;background:transparent;color:#cdd6e4;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.badge{background:var(--red);color:#fff;border-radius:999px;font-size:12px;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center}
+.badge[hidden]{display:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);display:block}
+.dot.ok{background:#5fb070}.dot.ng{background:#e5533f}.dot.wait{background:var(--gold);animation:blink .6s infinite alternate}
+main{flex:1;display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);min-height:0}
+aside{background:var(--side);color:var(--sideink);display:flex;flex-direction:column;min-height:0}
+.tools{padding:12px;display:flex;gap:8px;border-bottom:1px solid #2f4d75}
+.tools input{flex:1;height:44px;border-radius:8px;border:1px solid #3d5a82;background:var(--side2);color:#fff;padding:0 12px;font-size:16px}
+.tools button{background:#2f4d75;color:#fff;padding:0 12px;font-weight:500;font-size:14px}
+#tree{flex:1;overflow:auto;padding:6px 0 12px;font-size:14px;min-height:200px}
+#left{flex:none;padding:3px 14px;font-size:11px;text-align:right;color:#aeb9cb;border-top:1px solid rgb(255 255 255 / .08);font-variant-numeric:tabular-nums}
+#left:empty{display:none}
+.row{display:flex;align-items:center;gap:6px;padding:0 12px 0 calc(8px + var(--d,0)*16px);min-height:32px;cursor:pointer;user-select:none}
+@media(hover:hover){.row:hover{background:#2a4a74}}
+.row.sel{background:#6b2a2a}
+.row input{width:18px;height:18px;accent-color:var(--sky);flex:none;margin:0}
+.chev{width:16px;flex:none;color:var(--muted);transition:transform .15s;text-align:center}
+.open>.chev{transform:rotate(90deg)}
+.nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dir .nm{font-weight:500}
+.ct{color:var(--muted);font-size:13px;flex:none}
+.pt{font-size:12px;flex:none;border-radius:4px;padding:0 6px;background:#2f4d75;color:#d4dcea}
+.pt.hot{background:#c8281e;color:#fff}.pt.warm{background:#e9b949;color:#1b1a17}
+.empty{padding:16px;color:var(--muted)}
+.act{border-top:1px solid #2f4d75;padding:12px;background:var(--side2);display:grid;gap:10px}
+.calc{font-size:14px;color:#e4e9f1;min-height:22px}
+.calc b{color:var(--gold);font-size:18px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+#pull{flex:1;background:var(--red);color:#fff;font-size:17px}
+#pull:not(:disabled):hover{background:#a51f17}
+#rand,#clear{background:#2f4d75;color:#fff;font-weight:500}
+section.view{display:flex;flex-direction:column;min-height:0;padding:16px;gap:12px}
+.chrome{background:var(--card);border:2px solid var(--side);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;flex:1;min-height:420px;box-shadow:0 10px 30px rgb(0 0 0 / .08)}
+.urlbar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:var(--line);display:block}
+#url{flex:1;background:var(--bg);border-radius:999px;padding:4px 14px;font-size:14px;color:inherit;opacity:.85;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#home{background:transparent;color:inherit;border:1px solid var(--line);min-height:34px;font-weight:500;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;border-radius:999px;padding:4px 12px;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--muted);display:block;flex:none}
+.chip.ok i{background:var(--green)}.chip.ng i{background:var(--red)}.chip.wait i{background:var(--gold);animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+.chip small{opacity:.7}
+.stage{position:relative;flex:1;background:#fff}
+iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+#over{position:absolute;inset:0;display:grid;place-items:center;background:light-dark(rgb(236 227 207 / .95),rgb(16 26 38 / .95));padding:24px;text-align:center}
+#over[hidden]{display:none}
+.load{max-width:440px;width:100%}
+.ldaru{width:112px;height:112px;object-fit:contain;display:block;margin:0 auto 6px;transform-origin:50% 88%;animation:rock 1.6s ease-in-out infinite}
+@keyframes rock{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.load h2{font:800 28px/1.2 "Shippori Mincho B1",serif;margin:0 0 8px}
+.track{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:16px 0 8px}
+.track div{height:100%;width:0;background:linear-gradient(90deg,var(--side),var(--red));transition:width .2s}
+#ltext{font-size:14px;opacity:.8}
+#retry{margin-top:14px;border:0;border-radius:999px;padding:10px 22px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+#retry[hidden]{display:none}
+.rules{font-size:14px;color:inherit;opacity:.85;margin:0}
+.rules b{color:var(--red)}
+#toast{position:fixed;left:50%;bottom:28px;width:max-content;max-width:calc(100vw - 24px);text-align:center;transform:translate(-50%,40px);opacity:0;background:var(--side);color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;transition:.3s;pointer-events:none;z-index:9;box-shadow:0 8px 24px rgb(0 0 0 / .3)}
+#toast.on{transform:translate(-50%,0);opacity:1}
+#toast b{color:var(--gold)}
+#toast .rv{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid rgb(255 255 255 / .25);display:grid;gap:2px;font:600 13px/1.4 sans-serif;text-align:left}
+#toast .rv li{display:flex;gap:14px;justify-content:space-between}
+#toast .rv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+#toast .rv .more{opacity:.75}
+#toast .rvm{font:800 13px/1.4 sans-serif;text-align:right;color:var(--gold)}
+#goBar{position:fixed;left:0;right:0;bottom:20px;margin:0 auto;width:max-content;z-index:8;display:flex;align-items:center;gap:10px;background:#120e0c;color:#f3ecdc;border:2px solid var(--gold);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px rgb(0 0 0 / .4);max-width:calc(100vw - 20px)}
+#goBar[hidden]{display:none}
+#goBar span{font-weight:700;white-space:nowrap}#goBar b{color:var(--gold);font-size:18px}
+#goBar button{white-space:nowrap}
+#goBack{background:var(--red);color:#fff}#goAgain2{background:#2f4d75;color:#fff}
+@media(max-width:860px){#goBar{width:auto;left:10px;right:10px;max-width:none;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}#goBar span{grid-column:1/-1;text-align:center}#goBar button{padding:0 8px;min-height:46px}}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0 / .4)}
+dialog::backdrop{background:rgb(23 45 74 / .72)}
+.go{padding:28px 24px 24px;display:grid;gap:14px;position:relative}
+.gdaru{object-fit:contain;position:absolute;right:18px;top:14px;width:100px;height:100px;transform:rotate(-96deg);animation:rollin 1.1s cubic-bezier(.2,.7,.3,1)}
+@keyframes rollin{from{transform:translateX(-260px) rotate(-560deg);opacity:0}to{transform:rotate(-96deg);opacity:1}}
+.go h2{font:800 44px/1.05 "Shippori Mincho B1",serif;margin:0;color:var(--red)}
+.go .score{font:800 64px/1 "Shippori Mincho B1",serif;color:var(--side)}
+.go .score small{font-size:20px;color:var(--ink);margin-left:6px}
+.go p{margin:0}
+.why{border-left:4px solid var(--red);padding:6px 12px;background:light-dark(#f6e2d8,#2a1517);border-radius:0 8px 8px 0;font-size:14px}
+.why code{display:block;margin-top:6px;font-size:12px;overflow-wrap:anywhere;max-height:96px;overflow:auto;opacity:.85}
+.culprit{font-size:14px;max-height:120px;overflow:auto;margin:0;padding-left:20px}
+.culprit code{overflow-wrap:anywhere}
+.gobtn{display:flex;gap:10px;flex-wrap:wrap}
+.gobtn a,.gobtn button{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;font-weight:700;text-decoration:none}
+#xpost{background:#000;color:#fff}
+#again{background:var(--side);color:#fff}
+#look{background:transparent;color:inherit;border:1px solid var(--line)}
+.best{font-size:14px;opacity:.75}
+@media(max-width:860px){
+body{height:100dvh;overflow:hidden}
+header{padding:8px 12px;gap:8px;flex-wrap:nowrap;border-bottom-width:4px;background-size:28px 14px}
+.brand{flex:1 1 auto;gap:8px}
+#tower{width:52px;height:61px}
+h1{font-size:27px}h1 small{font-size:11px;margin-top:3px;letter-spacing:0}
+.tag{display:none}
+.stats{gap:12px;flex-wrap:nowrap}
+.stat span{font-size:10px;white-space:nowrap}.stat strong{font-size:17px}
+.stat.big strong{font-size:28px}
+#lang{min-height:32px;padding:0 9px;font-size:12px}
+main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.tabs{display:flex}
+main[data-tab=files] section.view,main[data-tab=site] aside{display:none}
+.tools{padding:8px 10px}
+#tree{min-height:0;font-size:15px}
+.row{min-height:46px;gap:8px;padding-right:10px}
+.row input{width:24px;height:24px}
+.chev{width:20px}
+.pt{font-size:13px;padding:1px 7px}
+.act{padding:10px 10px calc(10px + env(safe-area-inset-bottom));gap:8px}
+#pull{min-height:52px}
+#rand,#clear{flex:1}
+section.view{padding:8px;gap:8px}
+.chrome{min-height:0}
+.dots{display:none}
+#toast{bottom:auto;top:10px;transform:translate(-50%,-60px);max-width:calc(100vw - 24px)}
+#toast.on{transform:translate(-50%,0)}
+.go{padding:22px 18px 18px}.go h2{font-size:36px}.go .score{font-size:52px}
+.gdaru{width:76px;height:76px;right:12px;top:12px}
+}
+
+.tools #help{flex:none;width:44px;padding:0;border-radius:50%;background:var(--gold);color:#1b1a17;font:800 19px/1 sans-serif}
+.tools #help:hover{background:#f5d473}
+.help .note:empty{display:none}
+.pullrow{flex:1 1 100%;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
+#mult{display:grid;place-items:center;align-content:center;min-width:84px;padding:4px 10px;border-radius:8px;background:#0f2238;border:1.5px solid #2f4d75;color:var(--sideink);text-align:center;line-height:1.1;transition:background .2s,border-color .2s}
+#mult b{font:800 26px/1 "Shippori Mincho B1",serif;color:var(--gold);letter-spacing:-.02em}
+#mult small{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap}
+#mult.max{background:var(--gold);border-color:var(--gold)}#mult.max b,#mult.max small{color:#1b1a17}
+#mult.bump b{animation:bump .25s}
+@keyframes bump{50%{transform:scale(1.25)}}
+.meter{display:flex;gap:3px;margin-top:5px}.meter i{width:6px;height:6px;border-radius:2px;background:#2f4d75}.meter i.on{background:var(--gold)}#mult.max .meter i.on{background:#1b1a17}
+#crash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;cursor:pointer;background:linear-gradient(transparent 0 38%,rgb(200 40 30 / .92) 38% 62%,transparent 62%);animation:crashIn .35s ease-out}
+#crash[hidden]{display:none}
+#crash div{color:#fff;text-align:center;padding:0 16px}
+#crash b{display:block;font:800 42px/1 "Shippori Mincho B1",serif;letter-spacing:.04em;text-shadow:0 2px 0 rgb(0 0 0 / .25)}
+#crash span{display:block;font-size:14px;margin-top:6px;opacity:.95}
+@keyframes crashIn{0%{opacity:0;transform:scaleY(.2)}100%{opacity:1;transform:none}}
+.chrome.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-6px,2px) rotate(-.6deg)}40%{transform:translate(5px,-2px) rotate(.5deg)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.help{padding:26px 24px 22px;display:grid;gap:14px}
+.help h2{font:800 30px/1.1 "Shippori Mincho B1",serif;margin:0;color:var(--red)}
+.help ol{margin:0;padding-left:1.4em;display:grid;gap:8px}
+.help li{line-height:1.6}
+.help .note{font-size:14px;opacity:.85;margin:0;line-height:1.6}
+.help .note b{color:var(--red)}
+.help .lead{margin:0;line-height:1.6;font-weight:600}
+#helpClose{justify-self:end;min-height:44px;padding:0 22px;border-radius:8px;background:var(--side);color:#fff;font-weight:700}
+@media(max-width:860px){#mult{min-width:76px}#mult b{font-size:22px}#crash b{font-size:34px}.help{padding:22px 18px 18px}.help h2{font-size:26px}}
+@media (prefers-reduced-motion:reduce){#crash,.chrome.shake,#mult.bump b{animation:none}}
+@media(max-width:520px){.stat.turn{display:none}h1 small{display:none}}
+@media(max-width:400px){.stat:has(#sBest){display:none}}
+#goBar b+span{margin-left:.25em}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<radialGradient id="dmBody" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#ff5a36"/><stop offset=".45" stop-color="#c8281e"/><stop offset=".85" stop-color="#5e0f0a"/><stop offset="1" stop-color="#3a0806"/></radialGradient>
+<linearGradient id="dgSumi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e3632"/><stop offset="1" stop-color="#0d0b0a"/></linearGradient>
+<linearGradient id="dgKin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5d473"/><stop offset="1" stop-color="#a3701a"/></linearGradient>
+<linearGradient id="dmFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset="1" stop-color="#e8d8b8"/></linearGradient>
+<linearGradient id="dgAi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40699a"/><stop offset="1" stop-color="#142744"/></linearGradient>
+<linearGradient id="dgKi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c968"/><stop offset="1" stop-color="#b07f24"/></linearGradient>
+<linearGradient id="dgTake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6eab7a"/><stop offset="1" stop-color="#2f6440"/></linearGradient>
+<linearGradient id="dgShu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e34a30"/><stop offset="1" stop-color="#8c1a12"/></linearGradient>
+<linearGradient id="dgMura" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e70ad"/><stop offset="1" stop-color="#47305f"/></linearGradient>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .14  0 0 0 0 .08  0 0 0 0 .04  1.1 0 0 0 -.62" result="s"/><feComposite in="s" in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter>
+
+</defs>
+</svg>
+<header>
+  <div class="brand">
+    <svg id="tower" viewBox="0 0 108 126" aria-hidden="true"></svg>
+    <div>
+      <h1>Daruma<small data-i18n="sub">だるま落とし for WordPress</small></h1>
+      <p class="tag" data-i18n="tag">ファイルを1本ずつ抜いていく。サイトか管理画面が崩れたら負け。</p>
+    </div>
+  </div>
+  <div class="stats">
+    <button id="lang" type="button"></button>
+    <div class="stat"><span data-i18n="sCount">抜いた本数</span><strong id="sCount">0</strong></div>
+    <div class="stat turn"><span data-i18n="sTurn">手数</span><strong id="sTurn">0</strong></div>
+    <div class="stat"><span data-i18n="sBest">ベスト</span><strong id="sBest">0</strong></div>
+    <div class="stat big"><span data-i18n="sScore">スコア</span><strong id="sScore">0</strong></div>
+  </div>
+</header>
+<main id="main" data-tab="files">
+  <nav class="tabs" role="tablist" data-i18n-aria="tabsAria" aria-label="表示の切り替え">
+    <button id="tFiles" type="button" role="tab" aria-selected="true"><span data-i18n="tFiles">ファイル</span><span class="badge" id="tSel" hidden></span></button>
+    <button id="tSite" type="button" role="tab" aria-selected="false"><i class="dot wait" id="tDot"></i><span data-i18n="tSite">サイト</span></button>
+  </nav>
+  <aside data-i18n-aria="asideAria" aria-label="WordPressのファイル">
+    <div class="tools">
+      <input id="q" type="search" data-i18n-ph="q" data-i18n-aria="q" placeholder="ファイル名で探す" aria-label="ファイル名で探す" autocomplete="off">
+      <button id="fold" type="button" data-i18n="fold">たたむ</button>
+      <button id="help" type="button" data-i18n-aria="helpAria" data-i18n-title="helpAria" aria-label="遊び方" title="遊び方">?</button>
+    </div>
+    <div id="tree" role="tree"><p class="empty">WordPressを起動しています…</p></div>
+    <div id="left" aria-live="off"></div>
+    <div class="act">
+      <div class="calc" id="calc">抜きたいファイルにチェックを入れてください。</div>
+      <div class="btns">
+        <div class="pullrow"><div id="mult" aria-live="polite"><b>×1</b><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small></small></div><button id="pull" type="button" disabled>抜く</button></div>
+        <button id="rand" type="button" disabled data-i18n="rand">おまかせで1本足す</button>
+        <button id="clear" type="button" disabled data-i18n="clear">解除</button>
+      </div>
+    </div>
+  </aside>
+  <section class="view" data-i18n-aria="viewAria" aria-label="サイトの様子">
+    <div class="chips">
+      <div class="chip wait" id="cTop"><i></i><span data-i18n="cTop">トップページ</span> <small>起動中</small></div>
+      <div class="chip wait" id="cAdmin"><i></i><span data-i18n="cAdmin">管理画面</span> <small>起動中</small></div>
+    </div>
+    <div class="chrome">
+      <div class="urlbar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div id="url"></div>
+        <button id="home" type="button" data-i18n="home">トップへ</button>
+      </div>
+      <div class="stage">
+        <iframe id="site" data-i18n-title="iframeTitle" title="WordPressのトップページ"></iframe>
+        <div id="crash" hidden><div><b data-i18n="goT">崩れました</b><span id="crashWhy"></span></div></div>
+        <div id="over">
+          <div class="load">
+            <img class="ldaru" src="daruma.webp" alt="" aria-hidden="true">
+            <h2 data-i18n="loadH">だるまを積んでいます</h2>
+            <p class="rules" data-i18n-html="rules">公式のWordPress Playgroundで、ブラウザの中に本物の最新WordPress（PHP 8.3）が動きます。ファイル一覧から選んで<b>抜く</b>たびに、トップページと管理画面の両方を読み込み直して判定します。</p>
+            <div class="track"><div id="bar"></div></div>
+            <div id="ltext">ダウンロードの準備中…</div>
+            <button id="retry" type="button" hidden data-i18n="retry">もう一度起動する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="goBar" hidden><span><span data-i18n="goT">崩れました</span> · <b id="goBarScore">0</b><span data-i18n="pts">点</span></span><button id="goBack" type="button" data-i18n="goBack">結果に戻る</button><button id="goAgain2" type="button" data-i18n="again">もう一度積む</button></div>
+<dialog id="helpDlg" aria-labelledby="helpT">
+  <div class="help">
+    <h2 id="helpT" data-i18n="helpT">遊び方</h2>
+    <p class="lead" data-i18n-html="helpOrigin"></p>
+    <ol>
+      <li data-i18n-html="help1"></li>
+      <li data-i18n-html="help2"></li>
+      <li data-i18n-html="help3"></li>
+    </ol>
+    <p class="note" data-i18n-html="helpScore"></p>
+    <p class="note" data-i18n-html="helpNote"></p>
+    <button id="helpClose" type="button" data-i18n="helpClose">閉じる</button>
+  </div>
+</dialog>
+<dialog id="dlg" aria-labelledby="goT">
+  <div class="go">
+    <img class="gdaru" src="daruma.webp" alt="" aria-hidden="true">
+    <h2 id="goT" data-i18n="goT">崩れました</h2>
+    <div class="score"><span id="goScore">0</span><small data-i18n="pts">点</small></div>
+    <p id="goSum"></p>
+    <div class="why" id="goWhy"></div>
+    <div><p style="font-size:14px;opacity:.75" data-i18n="lastPulled">最後に抜いたファイル</p><ul class="culprit" id="goList"></ul></div>
+    <p class="best" id="goBest"></p>
+    <div class="gobtn">
+      <a id="xpost" href="https://x.com/intent/post" target="_blank" rel="noopener" data-i18n="xpost">Xに投稿</a>
+      <button id="again" type="button" data-i18n="again">もう一度積む</button>
+      <button id="look" type="button" data-i18n="look">崩れた画面を見る</button>
+    </div>
+  </div>
+</dialog>
+<script>
+{
+let SITE = 'https://playground.wordpress.net';
+const HIDE = new Set(['.default_theme', 'wordpress-remote-asset-paths']);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- ことば（日本語 / English） ----------
+const one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function shortName(p) {
+  const b = p.split('/').pop();
+  return b.length > 40 ? b.slice(0, 30) + '…' + b.slice(-9) : b;
+}
+const T = {
+  ja: {
+    langBtn: 'EN', langAria: 'Switch to English',
+    sub: 'だるま落とし for WordPress', tag: 'ファイルを1本ずつ抜いていく。サイトか管理画面が崩れたら負け。',
+    left: (a, b) => `残り ${a} / ${b}本`,
+    sCount: '抜いた本数', sTurn: '手数', sBest: 'ベスト', sScore: 'スコア',
+    tabsAria: '表示の切り替え', tFiles: 'ファイル', tSite: 'サイト', asideAria: 'WordPressのファイル', viewAria: 'サイトの様子',
+    q: 'ファイル名で探す', fold: 'たたむ', rand: 'おまかせで1本足す', clear: '解除', pull: '抜く', pullN: (n) => `${n}本まとめて抜く`,
+    cTop: 'トップページ', cAdmin: '管理画面', starting: '起動中', checking: '確認中', home: 'トップへ', iframeTitle: 'WordPressのトップページ',
+    loadH: 'だるまを積んでいます',
+    rules: '公式のWordPress Playgroundで、ブラウザの中に本物の最新WordPress（PHP 8.3）が動きます。ファイル一覧から選んで<b>抜く</b>たびに、トップページと管理画面の両方を読み込み直して判定します。中のWordPressは英語版です。',
+    prep: 'ダウンロードの準備中…', dl: (g, t) => `ダウンロード中 ${g} / ${t} MB`, php: 'PHPを起動しています…', assemble: 'WordPressを組み立てています…',
+    booting: 'WordPressを起動しています…', stacked: (n) => `${n}本のファイルが積み上がりました`,
+    bootFail: '起動に失敗しました: ', retry: 'もう一度起動する', pgBoot: 'WordPress Playgroundを起動しています…（初回は1分ほどかかります）', pgTimeout: '時間内に起動しませんでした。', pgHint: 'playground.wordpress.net に接続できるか確かめて、もう一度お試しください。', workerFail: 'ワーカーを起動できませんでした: ', fetchFail: (u, st) => `${u} を読み込めませんでした（${st}）`,
+    noFiles: 'ファイルがもうありません。', more: (n) => `ほか${n}件。もっと絞り込んでください。`, notFound: '見つかりません。',
+    dirAria: (n) => `${n} の中身をまとめて選ぶ`, fileAria: (p) => `${p} を選ぶ`,
+    pick: '抜きたいファイルにチェックを入れてください。まとめて抜くほど倍率が上がります。', gameOver: 'ゲームオーバー',
+    stand: (g) => `<b>+${g}点</b> まだ立っています`, adminOnly: '管理画面は判定だけ行います',
+    whereBoth: 'トップページも管理画面も', whereTop: 'トップページが', whereAdmin: '管理画面が',
+    sum: (c, t, w) => `${c}本抜いて、${t}手目で${w}崩れました。`,
+    goT: '崩れました', pts: '点', lastPulled: '最後に抜いたファイル', nothing: '何も表示されませんでした', others: (n) => `ほか${n}本`,
+    newBest: 'ベスト更新です。', bestIs: (b) => `ベストは${b}点。`, xpost: 'Xに投稿', again: 'もう一度積む', look: '崩れた画面を見る', goBack: '結果に戻る',
+    culprit: (p, n) => `${p} ほか${n}本`,
+    tweet: (sc, c, cu, w) => `Daruma（だるま落とし for WordPress）で${sc}点！ ${c}本抜いたところで ${cu} を抜いたら${w}崩れました。 #Daruma #WPDaruma https://mt8.github.io/wp-daruma/`,
+    why: {},
+    helpAria: '遊び方', helpT: '遊び方', helpClose: '閉じる',
+    help1: 'ファイル一覧（スマホは「ファイル」タブ）で、抜きたいファイルにチェックを入れます。フォルダごと選ぶこともできます。',
+    help2: '<b>抜く</b>を押すと、トップページと管理画面を読み込み直します。どちらもまだ立っていれば得点です。',
+    help3: 'エラー、真っ白、インストール画面に戻る、管理画面に入れない。どれかになったら<b>崩れました</b>。結果はXに投稿できます。',
+    helpOrigin: 'だるま落としから着想を得たゲームです。',
+    helpScore: '各ファイルの点数は、抜くまで分かりません。WordPressの核心に近いファイルほど高得点ですが、そのぶん崩れやすくなります。まとめて抜くほど倍率が上がり、<b>9本で最大×3</b>。崩れた手の点は入りません。',
+    helpNote: '中のWordPressは英語版です。',
+    multNext: (n) => `あと${n}本で×3`, multMax: '最大', multIdle: '最大×3',
+    calc: (n) => `${n}本を選択中 · 点数は抜くと分かります`,
+  },
+  en: {
+    langBtn: '日本語', langAria: '日本語に切り替える',
+    sub: 'Daruma-otoshi for WordPress', tag: 'Pull out the files one by one. If the site or the admin breaks, you lose.',
+    left: (a, b) => `${a} / ${b} files left`,
+    sCount: 'Pulled', sTurn: 'Moves', sBest: 'Best', sScore: 'Score',
+    tabsAria: 'Switch view', tFiles: 'Files', tSite: 'Site', asideAria: 'WordPress files', viewAria: 'Site preview',
+    q: 'Search file names', fold: 'Collapse', rand: 'Add a random file', clear: 'Clear', pull: 'Pull', pullN: (n) => `Pull ${n} files`,
+    cTop: 'Home page', cAdmin: 'Admin', starting: 'starting', checking: 'checking', home: 'Home', iframeTitle: 'WordPress home page',
+    loadH: 'Stacking the daruma',
+    rules: 'The latest real WordPress (PHP 8.3) runs inside your browser, powered by the official WordPress Playground. Every time you <b>pull</b> files, both the home page and the admin are reloaded and checked.',
+    prep: 'Preparing the download…', dl: (g, t) => `Downloading ${g} / ${t} MB`, php: 'Starting PHP…', assemble: 'Assembling WordPress…',
+    booting: 'Starting WordPress…', stacked: (n) => `${n} files stacked up`,
+    bootFail: 'Failed to start: ', retry: 'Try again', pgBoot: 'Starting WordPress Playground… (the first start can take about a minute)', pgTimeout: 'It did not start in time.', pgHint: 'Check that playground.wordpress.net is reachable, then try again.', workerFail: 'Could not start the worker: ', fetchFail: (u, st) => `Could not load ${u} (${st})`,
+    noFiles: 'No files left.', more: (n) => `${n} more. Narrow your search.`, notFound: 'No matches.',
+    dirAria: (n) => `Select everything in ${n}`, fileAria: (p) => `Select ${p}`,
+    pick: 'Tick the files you want to pull. The more you pull at once, the bigger the multiplier.', gameOver: 'Game over',
+    stand: (g) => `<b>+${g} pts</b> Still standing`, adminOnly: 'The admin is only used for the check',
+    whereBoth: 'both the site and the admin', whereTop: 'the site', whereAdmin: 'the admin',
+    sum: (c, t, w) => `You pulled ${one(c, 'file')}, and on move ${t} ${w} broke.`,
+    goT: 'Collapsed', pts: 'pts', lastPulled: 'Last files pulled', nothing: 'Nothing was displayed', others: (n) => `and ${n} more`,
+    newBest: 'New best!', bestIs: (b) => `Your best is ${b} pts.`, xpost: 'Post to X', again: 'Stack again', look: 'See the broken page', goBack: 'Back to results',
+    culprit: (p, n) => `${p} and ${n} more`,
+    tweet: (sc, c, cu, w) => `I scored ${sc} in Daruma (Daruma-otoshi for WordPress)! After pulling ${one(c, 'file')}, removing ${cu} broke ${w}. #Daruma #WPDaruma https://mt8.github.io/wp-daruma/`,
+    helpAria: 'How to play', helpT: 'How to play', helpClose: 'Close',
+    help1: 'In the file list (the Files tab on a phone), tick the files you want to pull. You can tick a whole folder too.',
+    help2: 'Press <b>Pull</b>. The home page and the admin are reloaded. If both are still standing, you score.',
+    help3: 'An error, a blank page, being sent back to the installer, or being locked out of the admin means it has <b>collapsed</b>. You can post your result to X.',
+    helpOrigin: 'Inspired by Daruma-otoshi, a traditional Japanese toy.',
+    helpScore: 'A file’s points stay hidden until you pull it. Files closer to the core of WordPress are worth more, and are more likely to bring it down. The more you pull at once, the higher the multiplier, <b>up to ×3 with 9 files</b>. A move that breaks the site scores nothing.',
+    helpNote: '',
+    multNext: (n) => `${n} more for ×3`, multMax: 'Max', multIdle: 'up to ×3',
+    calc: (n) => `${one(n, 'file')} selected · points revealed when pulled`,
+    why: { 'インストール画面に戻った': 'Sent back to the installer', '真っ白（空のHTML）': 'Blank page (empty HTML)', 'HTMLになっていない': 'Not valid HTML', '管理画面に入れない': 'Cannot get into the admin', 'PHPが止まりました': 'PHP stopped' },
+  },
+};
+let lang = 'ja';
+const devLang = () => { const l = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase(); return l.startsWith('ja') ? 'ja' : 'en'; };
+try { lang = localStorage.getItem('daruma-lang2') || devLang(); } catch (e) { lang = devLang(); }
+if (!T[lang]) lang = 'en';
+const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const whyText = (w) => T[lang].why[w] || w;
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach((n) => { n.innerHTML = t(n.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((n) => { n.placeholder = t(n.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((n) => n.setAttribute('aria-label', t(n.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-title]').forEach((n) => { n.title = t(n.dataset.i18nTitle); });
+  $('lang').textContent = t('langBtn'); $('lang').setAttribute('aria-label', t('langAria'));
+}
+$('lang').addEventListener('click', () => {
+  lang = lang === 'ja' ? 'en' : 'ja';
+  try { localStorage.setItem('daruma-lang2', lang); } catch (e) {}
+  applyLang();
+  if (lastState) showState(lastState); else { setChip('cTop', 'wait', t('starting')); setChip('cAdmin', 'wait', t('starting')); }
+  if (!busy || over) { drawTree(); }
+  calc(); syncStats();
+  if (over && lastOver) fillGameOver(...lastOver);
+});
+
+// ---------- 得点 ----------
+const SAFE_ROOT = new Set(['xmlrpc.php', 'wp-login.php', 'wp-signup.php', 'wp-activate.php', 'wp-trackback.php', 'wp-comments-post.php', 'wp-mail.php', 'wp-links-opml.php', 'wp-cron.php']);
+function base(p) {
+  const ext = p.includes('.') ? p.split('.').pop().toLowerCase() : '';
+  if (p === 'wp-config.php') return 100;
+  if (p === 'wp-config-sample.php') return 2;
+  if (SAFE_ROOT.has(p)) return 5;
+  if (!p.includes('/')) return ext === 'php' ? 50 : 2;
+  if (ext === 'php') {
+    if (/^wp-includes\/[^/]+$/.test(p)) return 30;
+    if (p.startsWith('wp-includes/')) return 15;
+    if (/^wp-admin\/[^/]+$/.test(p)) return 20;
+    if (p.startsWith('wp-admin/')) return 10;
+    if (p.startsWith('wp-content/themes/')) return 5;
+    return 8;
+  }
+  if (['css', 'js', 'json', 'html'].includes(ext)) return 3;
+  return 1;
+}
+const mult = (n) => Math.min(3, 1 + 0.25 * (n - 1));
+const gain = (paths) => Math.round(paths.reduce((a, p) => a + base(p), 0) * mult(paths.length));
+
+// ---------- 状態 ----------
+let files = new Map();      // path -> size
+let sel = new Set();
+let open = new Set(['']);
+let score = 0, count = 0, turn = 0, busy = true, over = false;
+let best = 0, total = 0;
+try { best = +localStorage.getItem('daruma-best') || 0; } catch (e) {}
+let curPath = '/';
+
+// ---------- だるま落とし ----------
+const COLORS = ['dgSumi', 'dgShu', 'dgKin', 'dgSumi', 'dgShu', 'dgKin', 'dgSumi', 'dgShu'];
+const DH = 9;
+let discs = [];
+function drawTower() {
+  const svg = $('tower');
+  svg.classList.remove('fall', 'wobble');
+  let h = '<rect x="34" y="118" width="70" height="6" rx="1.2" fill="#6b4423" stroke="#1a1410" stroke-width="1.2"/><path d="M40 121h20M66 122h30" stroke="#3d2412" stroke-width=".7"/>';
+  h += `<g id="mallet"><rect x="12.5" y="62" width="4" height="44" rx="1.5" fill="#a0703a" stroke="#1a1410" stroke-width="1.2"/><rect x="2" y="104" width="25" height="14" rx="4" fill="#8a5a2b" stroke="#1a1410" stroke-width="1.4"/><path d="M7 105v12M22 105v12" stroke="#1a1410" stroke-width=".8" opacity=".55"/></g>`;
+  h += COLORS.map((c) => `<g class="d"><rect x="40.8" y="109.6" width="56" height="${DH}" rx="2.5" fill="url(#${c})"/><path d="M44 111.2h49" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><rect x="40" y="109" width="56" height="${DH}" rx="2.5" fill="none" stroke="#1a1410" stroke-width="1.4"/></g>`).join('');
+  h += '<g id="daru"><image href="daruma.webp" x="47" y="62" width="42" height="48"/></g>';
+  svg.innerHTML = h;
+  discs = [...svg.querySelectorAll('.d')];
+  layout();
+}
+function layout() {
+  discs.forEach((d, i) => { d.style.transform = `translateY(${-i * DH}px)`; });
+  $('daru').style.transform = `translateY(${-(discs.length - 1) * DH}px)`;
+}
+// 槌で一番下の段を打ち抜く（だるま落とし）
+function pullBlock() {
+  if (discs.length <= 2) return;
+  const m = $('mallet');
+  m.classList.remove('hit'); void m.getBoundingClientRect(); m.classList.add('hit');
+  setTimeout(() => {
+    const d = discs.shift();
+    d.style.transform = `translate(150px, 6px) rotate(24deg)`;
+    d.style.opacity = '0';
+    setTimeout(layout, 140);
+  }, 260);
+}
+function pullBlocks(n) { for (let i = 0; i < n; i++) setTimeout(pullBlock, i * 520); }
+function collapse() {
+  const t = $('tower');
+  t.classList.remove('wobble');
+  t.classList.add('fall');
+  discs.forEach((d) => { d.style.transform = `translate(${(Math.random() - .5) * 50}px, ${Math.random() * 6}px) rotate(${(Math.random() - .5) * 50}deg)`; });
+  $('daru').style.transform = `translate(160px, ${-(discs.length - 1) * DH + 40}px) rotate(540deg)`;
+}
+
+// ---------- スマホのタブ ----------
+function setTab(t) {
+  $('main').dataset.tab = t;
+  $('tFiles').setAttribute('aria-selected', String(t === 'files'));
+  $('tSite').setAttribute('aria-selected', String(t === 'site'));
+}
+$('tFiles').addEventListener('click', () => setTab('files'));
+$('tSite').addEventListener('click', () => setTab('site'));
+
+// ---------- WordPress Playground ----------
+let PG = null;
+async function call(cmd, args) {
+  if (!PG) PG = await import('./pg.js');
+  return PG.backend[cmd](args || {});
+}
+function showError(msg) {
+  $('over').hidden = false;
+  $('ltext').textContent = msg;
+  $('retry').hidden = false;
+}
+
+async function boot() {
+  $('goBar').hidden = true; clearTimeout(crashTimer); $('crash').hidden = true;
+  busy = true; over = false; total = 0; score = 0; count = 0; turn = 0; sel.clear(); open = new Set(['']); $('q').value = '';
+  syncStats(); drawTower(); lastState = null; lastOver = null; setChip('cTop', 'wait', t('starting')); setChip('cAdmin', 'wait', t('starting'));
+  $('over').hidden = false; $('tree').innerHTML = `<p class="empty">${t('booting')}</p>`; calc(); setTab('site'); $('ltext').textContent = t('prep'); $('tDot').className = 'dot wait';
+  try {
+    $('retry').hidden = true;
+    $('bar').style.width = '15%';
+    $('ltext').textContent = t('pgBoot');
+    if (!PG) PG = await import('./pg.js');
+    $('bar').style.width = '35%';
+    const old = $('site'), fr = document.createElement('iframe');
+    fr.id = 'site'; fr.title = old.title; fr.setAttribute('data-i18n-title', 'iframeTitle'); fr.setAttribute('allow', 'clipboard-read; clipboard-write');
+    old.replaceWith(fr);
+    const r = await PG.backend.boot({ iframe: fr, onStage: () => { $('bar').style.width = '60%'; }, timeoutMsg: t('pgTimeout') });
+    if (r.site) SITE = r.site;
+    $('bar').style.width = '100%';
+    files = new Map(r.files.filter(([p]) => !HIDE.has(p)).sort((a, b) => a[0] < b[0] ? -1 : 1));
+    total = files.size; syncStats();
+    showState(r.state);
+    await render(r.state.top.html, '/');
+    $('over').hidden = true;
+    busy = false;
+    drawTree(); calc(); setTab('files');
+    toast(t('stacked', files.size.toLocaleString()));
+  } catch (e) {
+    showError(t('bootFail') + ((e && e.message) || e) + ' ' + t('pgHint'));
+  }
+}
+
+// ---------- ツリー ----------
+function buildTree() {
+  const root = { name: '', path: '', dirs: new Map(), files: [] };
+  for (const p of files.keys()) {
+    const parts = p.split('/');
+    let n = root;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const key = parts.slice(0, i + 1).join('/');
+      if (!n.dirs.has(parts[i])) n.dirs.set(parts[i], { name: parts[i], path: key, dirs: new Map(), files: [] });
+      n = n.dirs.get(parts[i]);
+    }
+    n.files.push(p);
+  }
+  return root;
+}
+function allFiles(n, out = []) { out.push(...n.files); for (const d of n.dirs.values()) allFiles(d, out); return out; }
+let tree = null;
+function drawTree() {
+  const q = $('q').value.trim().toLowerCase();
+  const el = $('tree');
+  if (!files.size) { el.innerHTML = `<p class="empty">${t('noFiles')}</p>`; return; }
+  if (q) {
+    const hit = [...files.keys()].filter((p) => p.toLowerCase().includes(q));
+    el.innerHTML = hit.length ? hit.slice(0, 400).map((p) => fileRow(p, 0, p)).join('') + (hit.length > 400 ? `<p class="empty">${t('more', hit.length - 400)}</p>` : '') : `<p class="empty">${t('notFound')}</p>`;
+    return;
+  }
+  tree = buildTree();
+  const rows = [];
+  const walk = (n, d) => {
+    const ds = [...n.dirs.values()].sort((a, b) => a.name < b.name ? -1 : 1);
+    for (const c of ds) {
+      const fs = allFiles(c);
+      const on = fs.filter((p) => sel.has(p)).length;
+      const isOpen = open.has(c.path);
+      rows.push(`<div class="row dir${isOpen ? ' open' : ''}${on ? ' sel' : ''}" style="--d:${d}" data-dir="${esc(c.path)}" role="treeitem" aria-expanded="${isOpen}"><span class="chev">▸</span><input type="checkbox" aria-label="${esc(t('dirAria', c.name))}" ${on && on === fs.length ? 'checked' : ''} data-indet="${on && on < fs.length ? 1 : 0}"><span class="nm">${esc(c.name)}/</span><span class="ct">${fs.length}</span></div>`);
+      if (isOpen) walk(c, d + 1);
+    }
+    for (const p of n.files) rows.push(fileRow(p, d, p.split('/').pop()));
+  };
+  walk(tree, 0);
+  el.innerHTML = rows.join('');
+  el.querySelectorAll('input[data-indet="1"]').forEach((i) => { i.indeterminate = true; });
+}
+function fileRow(p, d, label) {
+  return `<div class="row file${sel.has(p) ? ' sel' : ''}" style="--d:${d}" data-file="${esc(p)}" role="treeitem"><span class="chev"></span><input type="checkbox" aria-label="${esc(t('fileAria', p))}" ${sel.has(p) ? 'checked' : ''}><span class="nm" title="${esc(p)}">${esc(label)}</span></div>`;
+}
+$('tree').addEventListener('click', (e) => {
+  if (busy || over) return;
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const onBox = e.target.tagName === 'INPUT';
+  if (row.dataset.file) {
+    const p = row.dataset.file;
+    sel.has(p) ? sel.delete(p) : sel.add(p);
+  } else {
+    const dp = row.dataset.dir;
+    if (onBox) {
+      const fs = allFiles(findDir(dp));
+      const all = fs.every((p) => sel.has(p));
+      fs.forEach((p) => all ? sel.delete(p) : sel.add(p));
+    } else {
+      open.has(dp) ? open.delete(dp) : open.add(dp);
+    }
+  }
+  const st = $('tree').scrollTop;
+  drawTree(); $('tree').scrollTop = st; calc();
+});
+function findDir(path) {
+  let n = tree || buildTree();
+  for (const part of path.split('/')) n = n.dirs.get(part);
+  return n;
+}
+$('q').addEventListener('input', () => drawTree());
+$('fold').addEventListener('click', () => { open = new Set(['']); $('q').value = ''; drawTree(); });
+
+function calc() {
+  const ps = [...sel];
+  $('tSel').hidden = !ps.length; $('tSel').textContent = ps.length;
+  const can = !busy && !over;
+  $('pull').disabled = !can || !ps.length;
+  $('clear').disabled = !can || !ps.length;
+  $('rand').disabled = !can || sel.size >= files.size;
+  showMult(ps.length);
+  if (!ps.length) { $('calc').textContent = over ? t('gameOver') : t('pick'); $('pull').textContent = t('pull'); return; }
+  $('calc').textContent = t('calc', ps.length);
+  $('pull').textContent = ps.length > 1 ? t('pullN', ps.length) : t('pull');
+}
+let lastMultN = 0;
+function showMult(n) {
+  const m = $('mult'), k = Math.min(n, 9);
+  const v = n ? mult(n) : 1;
+  m.querySelector('b').textContent = '×' + (Math.round(v * 100) / 100);
+  m.querySelectorAll('.meter i').forEach((i, x) => i.classList.toggle('on', x < k));
+  m.querySelector('small').textContent = !n ? t('multIdle') : n >= 9 ? t('multMax') : t('multNext', 9 - n);
+  m.classList.toggle('max', n >= 9);
+  if (n !== lastMultN && n > 0) { m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+  lastMultN = n;
+}
+$('clear').addEventListener('click', () => { sel.clear(); drawTree(); calc(); });
+$('rand').addEventListener('click', () => {
+  const all = [...files.keys()].filter((f) => !sel.has(f));
+  if (!all.length) return;
+  const pick = all[Math.floor(Math.random() * all.length)];
+  sel.add(pick);
+  const p = pick.split('/');
+  for (let i = 1; i < p.length; i++) open.add(p.slice(0, i).join('/'));
+  drawTree(); calc();
+  const r = [...document.querySelectorAll('.row.file.sel')].find((x) => x.dataset.file === pick); if (r) r.scrollIntoView({ block: 'center' });
+});
+$('pull').addEventListener('click', pull);
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Delete' || e.key === 'Backspace') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && sel.size && !busy && !over) { e.preventDefault(); pull(); }
+});
+
+// ---------- 抜く ----------
+async function pull() {
+  const ps = [...sel];
+  if (!ps.length || busy || over) return;
+  busy = true; calc();
+  $('tower').classList.add('wobble');
+  setChip('cTop', 'wait', t('checking')); setChip('cAdmin', 'wait', t('checking')); $('tDot').className = 'dot wait';
+  let r;
+  try { r = await call('remove', { paths: ps }); }
+  catch (e) { r = { gone: ps, state: { top: { dead: true, why: 'PHPが止まりました', status: 0, err: e.message }, admin: { dead: true, why: 'PHPが止まりました', status: 0 } } }; }
+  ps.forEach((p) => files.delete(p));
+  syncStats();
+  sel.clear();
+  turn++;
+  const st = r.state;
+  showState(st);
+  if (st.top.dead || st.admin.dead) return gameOver(ps, st);
+  const g = gain(ps);
+  score += g; count += ps.length;
+  syncStats();
+  $('tower').classList.remove('wobble');
+  pullBlocks(Math.min(3, ps.length));
+  await render(st.top.html, '/');
+  busy = false;
+  drawTree(); calc();
+  toast(t('stand', g) + reveal(ps), 4200);
+}
+
+function showState(st) {
+  lastState = st;
+  const lab = (x) => x.dead ? whyText(x.why) : `${x.status} OK`;
+  setChip('cTop', st.top.dead ? 'ng' : 'ok', lab(st.top));
+  setChip('cAdmin', st.admin.dead ? 'ng' : 'ok', lab(st.admin));
+  $('tDot').className = 'dot ' + (st.top.dead || st.admin.dead ? 'ng' : 'ok');
+}
+function setChip(id, cls, txt) {
+  const c = $(id);
+  c.className = 'chip ' + cls;
+  c.querySelector('small').textContent = txt;
+}
+function syncStats() {
+  $('sScore').textContent = score.toLocaleString();
+  $('sCount').textContent = count.toLocaleString();
+  $('sTurn').textContent = turn;
+  $('sBest').textContent = best.toLocaleString();
+  $('left').textContent = total ? t('left', files.size.toLocaleString(), total.toLocaleString()) : '';
+}
+
+let deadHtml = '', lastState = null, lastOver = null;
+function fillGameOver(ps, st, isBest) {
+  const where = st.top.dead && st.admin.dead ? t('whereBoth') : st.top.dead ? t('whereTop') : t('whereAdmin');
+  const src = st.top.dead ? st.top : st.admin;
+  $('goScore').textContent = score.toLocaleString();
+  $('goSum').textContent = t('sum', count, turn, where);
+  $('goWhy').innerHTML = `<b>${esc(whyText(src.why))}</b>${/^HTTP/.test(src.why) ? '' : ` (HTTP ${esc(src.status)})`}<code>${esc(src.err || t('nothing'))}</code>`;
+  $('goList').innerHTML = ps.slice(0, 30).map((p) => `<li><code>${esc(p)}</code></li>`).join('') + (ps.length > 30 ? `<li>${t('others', ps.length - 30)}</li>` : '');
+  $('goBest').textContent = isBest ? t('newBest') : t('bestIs', best.toLocaleString());
+  const culprit = ps.length === 1 ? shortName(ps[0]) : t('culprit', shortName(ps[0]), ps.length - 1);
+  $('xpost').href = 'https://x.com/intent/post?text=' + encodeURIComponent(t('tweet', score.toLocaleString(), count, culprit, where));
+}
+
+function gameOver(ps, st) {
+  over = true; busy = false;
+  collapse();
+  const src = st.top.dead ? st.top : st.admin;
+  deadHtml = src.html || '';
+  const isBest = score > best;
+  if (isBest) { best = score; try { localStorage.setItem('daruma-best', String(best)); } catch (e) {} }
+  syncStats();
+  lastOver = [ps, st, isBest];
+  fillGameOver(ps, st, isBest);
+  showRaw(deadHtml, st.top.dead ? '/' : '/wp-admin/');
+  drawTree(); calc();
+  // オチ：崩れたWordPressの画面を少し見せてから結果を出す（タップで先へ）
+  setTab('site');
+  $('crashWhy').textContent = whyText(src.why);
+  $('crash').hidden = false;
+  const ch = document.querySelector('.chrome'); ch.classList.remove('shake'); void ch.offsetWidth; ch.classList.add('shake');
+  clearTimeout(crashTimer);
+  crashTimer = setTimeout(() => { $('crash').hidden = true; if (over) openDlg(); }, 1900);
+}
+let crashTimer = 0;
+$('crash').addEventListener('click', () => { clearTimeout(crashTimer); $('crash').hidden = true; if (over) openDlg(); });
+$('help').addEventListener('click', () => { const d = $('helpDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } });
+$('helpClose').addEventListener('click', () => { const d = $('helpDlg'); try { d.close(); } catch (e) {} d.removeAttribute('open'); });
+const closeDlg = () => { const d = $('dlg'); try { d.close(); } catch (e) {} d.removeAttribute('open'); };
+const openDlg = () => { $('goBar').hidden = true; const d = $('dlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } };
+// 結果を閉じても、いつでも戻れるようにする（Escで閉じたときも）
+function showGoBar() { if (!over) return; $('goBarScore').textContent = score.toLocaleString(); $('goBar').hidden = false; }
+$('dlg').addEventListener('close', () => setTimeout(showGoBar, 0));
+$('again').addEventListener('click', () => { closeDlg(); boot(); });
+$('look').addEventListener('click', () => { closeDlg(); setTab('site'); showGoBar(); });
+$('goBack').addEventListener('click', openDlg);
+$('retry').addEventListener('click', () => boot());
+$('goAgain2').addEventListener('click', () => { $('goBar').hidden = true; boot(); });
+
+// ---------- プレビュー ----------
+// 公式Playgroundの画面（本物のサイト）をそのまま見せる
+async function render(html, path) {
+  curPath = path;
+  $('url').textContent = SITE + path;
+  if (PG) await PG.backend.show(path);
+}
+function showRaw(html, path) {
+  $('url').textContent = SITE + path;
+  if (PG) PG.backend.show(path);
+}
+async function go(path) {
+  if (/^\/wp-(admin|login)/.test(path)) { toast(t('adminOnly')); return; }
+  busy = true; calc();
+  try {
+    const r = await call('page', { path });
+    await render(r.html, path);
+  } catch (e) {}
+  busy = false; calc();
+}
+$('home').addEventListener('click', () => { if (over) return openDlg(); if (!busy) go('/'); });
+
+let tt;
+function toast(h, ms = 2200) {
+  const t = $('toast');
+  t.innerHTML = h; t.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms);
+}
+function reveal(ps) {
+  const xs = ps.map((p) => [p.split('/').pop(), base(p)]).sort((a, b) => b[1] - a[1]);
+  const top = xs.slice(0, 4).map(([n, b]) => `<li><span>${esc(n)}</span><b>+${b}</b></li>`).join('');
+  const more = xs.length > 4 ? `<li class="more">${esc(t('others', xs.length - 4))}</li>` : '';
+  const m = mult(ps.length);
+  return `<ul class="rv">${top}${more}</ul>` + (m > 1 ? `<div class="rvm">×${Math.round(m * 100) / 100}</div>` : '');
+}
+
+applyLang(); drawTower(); syncStats();
+boot();
+}
+</script>
+</body>
+</html>
