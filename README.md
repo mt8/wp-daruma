@@ -23,6 +23,7 @@ Inspired by Daruma-otoshi, a traditional Japanese toy.
 - `index.html` — the game UI.
 - `pg.js` — starts the official WordPress Playground (`@wp-playground/client`) with `blueprint.json`, lists the files, deletes them and checks whether the site still works.
 - `blueprint.json` — latest WordPress, PHP 8.3, logged in, networking off.
+- `og.png` — the share image for X and other social sites (built by `src/og.py`).
 
 Everything runs in your browser. Deleted files only disappear from your own in-browser WordPress; a reload starts a fresh one.
 
