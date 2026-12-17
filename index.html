@@ -221,6 +221,24 @@ section.view{padding:8px;gap:8px}
 @media(max-width:860px){#mult{min-width:76px}#mult b{font-size:22px}#crash b{font-size:34px}.help{padding:22px 18px 18px}.help h2{font-size:26px}}
 @media (prefers-reduced-motion:reduce){#crash,.chrome.shake,#mult.bump b{animation:none}}
 @media(max-width:520px){.stat.turn{display:none}h1 small{display:none}}
+/* ゲームオーバーの演出：画面ごと崩れて、大きなだるまが落ちてきて起き上がれない */
+#ochi{position:fixed;inset:0;z-index:7;overflow:hidden;cursor:pointer;--w:min(36vmin,230px);-webkit-tap-highlight-color:transparent}
+#ochi[hidden]{display:none}
+html.kuzure,html.kuzure body{overflow:hidden}
+.ofig{position:absolute;left:50%;bottom:10vh;width:var(--w);margin-left:calc(var(--w) * -.85);transform-origin:50% 100%}
+.owob{transform-origin:50% 97%}
+.obody{position:relative;transform-origin:93% 96%}
+.obody img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px rgb(0 0 0 / .25))}
+.ostar{position:absolute;left:50%;top:2%;width:74%;height:30%;transform:translate(-50%,-50%) scaleY(.38);opacity:0;pointer-events:none}
+.ostar div{position:absolute;inset:0;animation:orbit 1s linear infinite}
+.ostar i{position:absolute;font-style:normal;color:var(--gold);font-size:calc(var(--w) * .2);line-height:1;transform:translate(-50%,-50%);text-shadow:0 0 3px #6b4a00}
+.ostar i:nth-child(1){left:50%;top:0}.ostar i:nth-child(2){left:93%;top:75%}.ostar i:nth-child(3){left:7%;top:75%}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.opuff{position:absolute;bottom:calc(10vh - 14px);width:calc(var(--w) * .45);height:calc(var(--w) * .2);margin-left:calc(var(--w) * -.225);border-radius:50%;background:radial-gradient(closest-side,light-dark(rgb(120 95 60 / .5),rgb(220 210 190 / .35)),transparent);opacity:0;pointer-events:none}
+.odon,.oline{position:absolute;left:0;right:0;margin:0;padding:0 16px;text-align:center;opacity:0;pointer-events:none;font-family:"Shippori Mincho B1",serif;font-weight:800}
+.odon{top:14vh;font-size:clamp(48px,14vmin,128px);line-height:1;color:var(--red);text-shadow:0 4px 0 rgb(0 0 0 / .15);letter-spacing:.04em}
+.oline{top:33vh;font-size:clamp(20px,4.6vmin,40px);line-height:1.35;color:var(--ink)}
+.oskip{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;opacity:.6;pointer-events:none}
 @media(max-width:400px){.stat:has(#sBest){display:none}}
 #goBar b+span{margin-left:.25em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -308,6 +326,13 @@ section.view{padding:8px;gap:8px}
     </div>
   </section>
 </main>
+<div id="ochi" hidden aria-hidden="true">
+  <i class="opuff"></i><i class="opuff"></i>
+  <div class="ofig"><div class="owob"><div class="obody"><img src="daruma.webp" alt=""><div class="ostar"><div><i>★</i><i>★</i><i>★</i></div></div></div></div></div>
+  <p class="odon" id="odon"></p>
+  <p class="oline" id="oline"></p>
+  <small class="oskip" id="oskip"></small>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="goBar" hidden><span><span data-i18n="goT">崩れました</span> · <b id="goBarScore">0</b><span data-i18n="pts">点</span></span><button id="goBack" type="button" data-i18n="goBack">結果に戻る</button><button id="goAgain2" type="button" data-i18n="again">もう一度積む</button></div>
 <dialog id="helpDlg" aria-labelledby="helpT">
@@ -382,6 +407,7 @@ const T = {
     stand: (g) => `<b>+${g}点</b> まだ立っています`, adminOnly: '管理画面は判定だけ行います',
     whereBoth: 'トップページも管理画面も', whereTop: 'トップページが', whereAdmin: '管理画面が',
     sum: (c, t, w) => `${c}本抜いて、${t}手目で${w}崩れました。`,
+    ochiDon: 'ドスン！', ochiGoron: 'ゴロン…', ochiLine: '七転び八起き……とは、いきませんでした', ochiSkip: 'タップで結果へ',
     goT: '崩れました', pts: '点', lastPulled: '最後に抜いたファイル', nothing: '何も表示されませんでした', others: (n) => `ほか${n}本`,
     newBest: 'ベスト更新です。', bestIs: (b) => `ベストは${b}点。`, xpost: 'Xに投稿', again: 'もう一度積む', look: '崩れた画面を見る', goBack: '結果に戻る',
     culprit: (p, n) => `${p} ほか${n}本`,
@@ -416,6 +442,7 @@ const T = {
     stand: (g) => `<b>+${g} pts</b> Still standing`, adminOnly: 'The admin is only used for the check',
     whereBoth: 'both the site and the admin', whereTop: 'the site', whereAdmin: 'the admin',
     sum: (c, t, w) => `You pulled ${one(c, 'file')}, and on move ${t} ${w} broke.`,
+    ochiDon: 'THUD!', ochiGoron: 'Roll…', ochiLine: 'Fall down seven times, get up eight… but not today.', ochiSkip: 'Tap to see your result',
     goT: 'Collapsed', pts: 'pts', lastPulled: 'Last files pulled', nothing: 'Nothing was displayed', others: (n) => `and ${n} more`,
     newBest: 'New best!', bestIs: (b) => `Your best is ${b} pts.`, xpost: 'Post to X', again: 'Stack again', look: 'See the broken page', goBack: 'Back to results',
     culprit: (p, n) => `${p} and ${n} more`,
@@ -552,7 +579,7 @@ function showError(msg) {
 }
 
 async function boot() {
-  $('goBar').hidden = true; clearTimeout(crashTimer); $('crash').hidden = true;
+  $('goBar').hidden = true; clearTimeout(crashTimer); $('crash').hidden = true; endOchi(false);
   busy = true; over = false; total = 0; score = 0; count = 0; turn = 0; sel.clear(); open = new Set(['']); $('q').value = '';
   syncStats(); drawTower(); lastState = null; lastOver = null; setChip('cTop', 'wait', t('starting')); setChip('cAdmin', 'wait', t('starting'));
   $('over').hidden = false; $('tree').innerHTML = `<p class="empty">${t('booting')}</p>`; calc(); setTab('site'); $('ltext').textContent = t('prep'); $('tDot').className = 'dot wait';
@@ -775,10 +802,113 @@ function gameOver(ps, st) {
   $('crash').hidden = false;
   const ch = document.querySelector('.chrome'); ch.classList.remove('shake'); void ch.offsetWidth; ch.classList.add('shake');
   clearTimeout(crashTimer);
-  crashTimer = setTimeout(() => { $('crash').hidden = true; if (over) openDlg(); }, 1900);
+  crashTimer = setTimeout(afterCrash, 1300);
 }
 let crashTimer = 0;
-$('crash').addEventListener('click', () => { clearTimeout(crashTimer); $('crash').hidden = true; if (over) openDlg(); });
+// 崩れたWordPressを見せたあと、だるま落としのオチを見せてから結果を出す
+function afterCrash() {
+  clearTimeout(crashTimer);
+  $('crash').hidden = true;
+  if (!over) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) openDlg(); else ochiru();
+}
+$('crash').addEventListener('click', afterCrash);
+
+// ---------- ゲームオーバーの演出 ----------
+// 画面の部品が積み木のように崩れ落ち、大きなだるまが落ちてきて「ドスン」。
+// ゆらゆらして倒れ、起き上がろうとして2回失敗する（七転び八起き、とはいかない）。タップで飛ばせる
+let ochiAnims = [], ochiTimers = [];
+function ochiru() {
+  const o = $('ochi');
+  if (!o.hidden) return;
+  ochiAnims = []; ochiTimers = [];
+  const at = (ms, fn) => ochiTimers.push(setTimeout(fn, ms));
+  const anim = (el, kf, opt) => { const a = el.animate(kf, { fill: 'both', ...opt }); ochiAnims.push(a); return a; };
+  const fall = 'cubic-bezier(.55,0,1,.45)', up = 'cubic-bezier(0,.55,.45,1)';
+  $('odon').textContent = ''; $('oline').textContent = t('ochiLine'); $('oskip').textContent = t('ochiSkip');
+  document.documentElement.classList.add('kuzure');
+  o.hidden = false;
+
+  // 1) 画面の部品が下から順にぐらついて落ちる
+  const H = innerHeight;
+  const parts = ['header', '.tabs', 'aside', '.chips', '.chrome'].map((s) => document.querySelector(s))
+    .filter((el) => el && el.getClientRects().length)
+    .sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
+  parts.forEach((el, i) => {
+    const r = el.getBoundingClientRect(), dir = i % 2 ? -1 : 1;
+    const rot = dir * (10 + Math.random() * 16);
+    anim(el, [
+      { transform: 'none', easing: 'ease-in-out' },
+      { transform: `rotate(${-rot / 5}deg)`, offset: .14, easing: 'ease-in-out' },
+      { transform: `rotate(${rot / 7}deg)`, offset: .26, easing: fall },
+      { transform: `translate(${dir * (30 + Math.random() * 70)}px, ${H - r.top + 60}px) rotate(${rot}deg)` },
+    ], { duration: 1150, delay: i * 120 });
+  });
+
+  // 2) 大きなだるまが降ってきて、つぶれて弾む
+  const fig = o.querySelector('.ofig'), wob = o.querySelector('.owob'), body = o.querySelector('.obody'), star = o.querySelector('.ostar');
+  const D = 450 + parts.length * 120;
+  const drop = fig.getBoundingClientRect().bottom + 40;
+  anim(fig, [
+    { transform: `translateY(${-drop}px) scale(.92,1.1)`, easing: fall },
+    { transform: 'translateY(0) scale(1.22,.74)', offset: .45, easing: up },
+    { transform: 'translateY(-22%) scale(.95,1.06)', offset: .66, easing: fall },
+    { transform: 'translateY(0) scale(1.1,.88)', offset: .84, easing: 'ease-out' },
+    { transform: 'none' },
+  ], { duration: 1000, delay: D });
+  const land = D + 450;
+  o.querySelectorAll('.opuff').forEach((p, i) => {
+    const s = i ? 1 : -1;
+    p.style.left = `calc(50% - var(--w) * .35 + ${s} * var(--w) * .45)`;
+    anim(p, [{ opacity: 0, transform: 'none' }, { opacity: 1, offset: .2 }, { opacity: 0, transform: `translateX(${s * 70}px) scale(2.2,1.6)` }], { duration: 700, delay: land, easing: 'ease-out' });
+  });
+  at(land, () => {
+    $('odon').textContent = t('ochiDon');
+    anim($('odon'), [{ opacity: 0, transform: 'scale(2.4)' }, { opacity: 1, transform: 'scale(.92)', offset: .35 }, { opacity: 1, transform: 'none', offset: .5 }, { opacity: 1, offset: .8 }, { opacity: 0, transform: 'translateY(-14px)' }], { duration: 1300, easing: 'ease-out', fill: 'none' });
+  });
+
+  // 3) ゆらゆら、ぐらっ……ゴロン
+  const W = D + 1000;
+  anim(wob, [0, -13, 11, -8, 6, 0].map((d) => ({ transform: `rotate(${d}deg)` })), { duration: 750, delay: W, easing: 'ease-in-out' });
+  const TP = W + 750;
+  anim(body, [
+    { transform: 'none', easing: 'ease-in' },
+    { transform: 'rotate(14deg)', offset: .25, easing: 'ease-out' },
+    { transform: 'rotate(6deg)', offset: .42, easing: fall },
+    { transform: 'rotate(90deg)', offset: .78, easing: up },
+    { transform: 'rotate(80deg)', offset: .88, easing: fall },
+    { transform: 'rotate(90deg)' },
+  ], { duration: 1000, delay: TP });
+  at(TP + 780, () => {
+    $('odon').textContent = t('ochiGoron');
+    anim($('odon'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none', offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 1400, fill: 'none' });
+    anim(star, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  });
+
+  // 4) 起き上がろうとして……2回とも失敗
+  const G = TP + 1300;
+  anim(body, [
+    { transform: 'rotate(90deg)', easing: 'ease-out' },
+    { transform: 'rotate(68deg)', offset: .3, easing: fall },
+    { transform: 'rotate(90deg)', offset: .5, easing: 'ease-in-out' },
+    { transform: 'rotate(90deg)', offset: .58, easing: 'cubic-bezier(.3,0,.2,1)' },
+    { transform: 'rotate(34deg)', offset: .84, easing: fall },
+    { transform: 'rotate(90deg)' },
+  ], { duration: 1400, delay: G, fill: 'forwards' });
+  at(G + 1200, () => anim($('oline'), [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'ease-out' }));
+  at(G + 2700, endOchi);
+}
+function endOchi(toResult = true) {
+  const o = $('ochi');
+  if (o.hidden) return;
+  ochiTimers.forEach(clearTimeout); ochiTimers = [];
+  ochiAnims.forEach((a) => a.cancel()); ochiAnims = [];
+  o.hidden = true;
+  document.documentElement.classList.remove('kuzure');
+  if (over && toResult) openDlg();
+}
+$('ochi').addEventListener('click', () => endOchi());
+document.addEventListener('keydown', (e) => { if (!$('ochi').hidden && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); endOchi(); } });
 $('help').addEventListener('click', () => { const d = $('helpDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } });
 $('helpClose').addEventListener('click', () => { const d = $('helpDlg'); try { d.close(); } catch (e) {} d.removeAttribute('open'); });
 const closeDlg = () => { const d = $('dlg'); try { d.close(); } catch (e) {} d.removeAttribute('open'); };
